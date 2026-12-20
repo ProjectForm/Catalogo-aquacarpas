@@ -130,8 +130,9 @@ Pedido do Juan (22/11/2026): captar o WhatsApp de quem viu o catálogo e ia embo
   Liga e desliga sozinho pelas datas de `NATAL` em `src/lib/config.ts` (`natalAtivo()`, de 01/12 a 06/01/2027).
 - **Fora do site** (`ocultoNoSite`, `src/lib/catalogo.ts`): todos os kits de koi (categoria `kits-koi` ou com `ficha.kit`) e os
   exemplares vendidos Showa Sanshoku Ultra Premium e Ki Shusui. Somem da página inicial, do sitemap e a página deles vira 404.
-  Para voltar a mostrar, tire de `CATEGORIAS_OCULTAS` / `NOMES_OCULTOS`. Falta espelhar no banco (desativar a categoria
-  `kits-koi` e marcar os dois peixes como `vendido`/`ativo = false`), para a `catalogo-api` também recusar pedido desses itens.
+  Para voltar a mostrar, tire de `CATEGORIAS_OCULTAS` / `NOMES_OCULTOS` **e** reative no banco. No banco (feito em 20/12):
+  categoria `kits-koi` e os 7 kits que estavam ativos com `ativo = false`; `UP-SHO-34B` (Showa Sanshoku Ultra Premium) e
+  `UP-KSH-35` (Ki Shusui) com `status = 'vendido'` e `ativo = false`. A `UP-SHO-34A` (Showa Sanshoku 34 cm) continua à venda.
 
 ## Black Friday 2026 e cupons
 - **Cupom BLACK30**: 30% sobre o total do pedido (já com a promoção por item, quando houver), em qualquer carpa do site,
