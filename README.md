@@ -125,7 +125,7 @@ Pedido do Juan (22/11/2026): captar o WhatsApp de quem viu o catálogo e ia embo
   mesmo poder sair (responder "sair" e o contato ser marcado, ainda manual); as mensagens por WhatsApp são enviadas à mão pelo Juan.
 
 ## Natal 2026 e itens escondidos (20/12/2026)
-- **Tema de Natal**: gorro de Papai Noel no "A" de Aquacarpas (cabeçalho e primeira tela, `MarcaNatal.tsx`), neve leve caindo
+- **Tema de Natal**: gorro de Papai Noel no "A" de Aquacarpas (só no cabeçalho, `MarcaNatal.tsx`), neve leve caindo
   (`Neve.tsx`, só CSS, desliga para quem pede menos movimento), luzinhas sob o cabeçalho e subtítulo "Boas festas · Feliz Natal".
   Liga e desliga sozinho pelas datas de `NATAL` em `src/lib/config.ts` (`natalAtivo()`, de 01/12 a 06/01/2027).
 - **Fora do site** (`ocultoNoSite`, `src/lib/catalogo.ts`): todos os kits de koi (categoria `kits-koi` ou com `ficha.kit`) e os

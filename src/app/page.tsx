@@ -10,7 +10,6 @@ import { RevelarAoRolar } from "@/components/RevelarAoRolar";
 import { TrackView } from "@/components/TrackView";
 import { listarSecoes, precoSoNaPagina, type Produto } from "@/lib/catalogo";
 import { BLACK_FRIDAY, blackFridayAtiva, NATAL, natalAtivo, SITE } from "@/lib/config";
-import { MarcaNatal } from "@/components/MarcaNatal";
 import { brl } from "@/lib/format";
 
 export const revalidate = 60;
@@ -43,7 +42,7 @@ export default async function Home() {
           <div className="hero-texto">
             <CarpaNadando />
             <h1>
-              <span className="t-marca"><MarcaNatal nome={SITE.nome} natal={natal} /></span>
+              <span className="t-marca">{SITE.nome}</span>
               <span className="t-cat">Catálogo</span>
             </h1>
             <p className="subtitulo">{bf ? BLACK_FRIDAY.subtitulo : natal ? NATAL.subtitulo : SITE.tagline}</p>
