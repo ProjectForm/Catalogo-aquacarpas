@@ -650,3 +650,55 @@ html[data-roleta="aberta"] .cookies { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .saida-fundo, .saida { animation: none; }
 }
+
+/* ---------- Natal 2026 (natalAtivo() em lib/config.ts; some sozinho depois de NATAL.fim) ----------
+   Gorro no "A" de Aquacarpas, neve leve caindo e luzinhas piscando sob o cabeçalho. Nada disso recebe clique. */
+.letra-gorro { position: relative; display: inline-block; }
+/* o cabeçalho tem a regra `.marca span` (do "Nishikigoi"): aqui o "A" volta a ser igual ao resto do nome */
+.marca .letra-gorro { font-size: inherit; letter-spacing: inherit; text-transform: none; color: inherit; margin-top: 0; }
+.letra-gorro .gorro {
+  position: absolute; left: 50%; top: 0; width: 0.82em; height: auto;
+  transform: translate(-50%, -38%) rotate(-12deg); transform-origin: 30% 90%;
+  pointer-events: none; filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+.hero-suave h1 .letra-gorro { display: inline-block; }
+.hero-suave h1 .letra-gorro .gorro { width: 0.7em; transform: translate(-50%, -30%) rotate(-12deg); }
+/* espaço para o gorro não encostar no cabeçalho */
+.hero-natal .t-marca { padding-top: 0.22em; }
+
+.neve { position: fixed; inset: 0; z-index: 25; pointer-events: none; overflow: hidden; }
+.neve .floco {
+  position: absolute; top: -10px; display: block; border-radius: 50%;
+  background: #fbfbfb; box-shadow: 0 0 6px rgba(251, 251, 251, 0.55);
+  animation-name: neve-cai, neve-balanca; animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite; animation-direction: normal, alternate;
+  will-change: transform;
+}
+@keyframes neve-cai { from { translate: 0 -10px; } to { translate: 0 105vh; } }
+@keyframes neve-balanca { from { margin-left: -14px; } to { margin-left: 14px; } }
+
+.topo-natal { position: sticky; }
+.luzinhas {
+  position: absolute; left: 0; right: 0; bottom: -7px; height: 14px; display: flex; justify-content: space-between;
+  padding-inline: 12px; pointer-events: none; overflow: hidden;
+  background: linear-gradient(transparent 5px, rgba(242, 234, 214, 0.22) 5px, rgba(242, 234, 214, 0.22) 6px, transparent 6px);
+}
+.luzinhas i { width: 6px; height: 9px; margin-top: 4px; border-radius: 50% 50% 45% 45%; background: #c0392b; box-shadow: 0 0 8px #c0392b; animation: luz-pisca 2.4s ease-in-out infinite; }
+.luzinhas i:nth-child(4n+2) { background: #2e9e5b; box-shadow: 0 0 8px #2e9e5b; animation-delay: .6s; }
+.luzinhas i:nth-child(4n+3) { background: #dcc088; box-shadow: 0 0 8px #dcc088; animation-delay: 1.2s; }
+.luzinhas i:nth-child(4n+4) { background: #fbfbfb; box-shadow: 0 0 8px #fbfbfb; animation-delay: 1.8s; }
+.luzinhas i:nth-child(n+15) { display: none; }
+@media (min-width: 641px) { .luzinhas i:nth-child(n+15) { display: block; } }
+@keyframes luz-pisca { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+
+/* brilho vermelho e verde bem discreto atrás da primeira tela */
+.hero-natal::before {
+  background:
+    radial-gradient(46% 55% at 14% 24%, rgba(192, 57, 43, 0.09), transparent 70%),
+    radial-gradient(38% 50% at 86% 74%, rgba(46, 158, 91, 0.07), transparent 72%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neve { display: none; }
+  .luzinhas i { animation: none; }
+}

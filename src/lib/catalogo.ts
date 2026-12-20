@@ -82,22 +82,45 @@ function normalizar(p: Record<string, unknown>): Produto {
   };
 }
 
+// ---------- itens fora do site ----------
+/**
+ * Esconde itens do site sem mexer no banco (pedido do Juan em 20/12/2026: sem kits de koi e sem os dois exemplares vendidos).
+ * Vale para a página inicial, a página do peixe (vira 404) e o sitemap. Para voltar a mostrar, tire daqui e publique.
+ * O certo, quando der, é também desativar no Supabase: `update catalogo set ativo = false where ...` (veja o README).
+ */
+const CATEGORIAS_OCULTAS = ["kits-koi"];
+/** Nomes (sem acento, minúsculos) que não aparecem mais: exemplares já vendidos. */
+const NOMES_OCULTOS = [/\bshowa sanshoku ultra premium\b/, /\bki shusui\b/];
+
+const semAcento = (t: string) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+export function ocultoNoSite(p: Pick<Produto, "categoria" | "nome" | "ficha">): boolean {
+  if (p.categoria && CATEGORIAS_OCULTAS.includes(p.categoria)) return true;
+  if (kitDe(p)) return true;
+  const nome = semAcento(p.nome);
+  return NOMES_OCULTOS.some((r) => r.test(nome));
+}
+
 export async function listarProdutos(): Promise<Produto[]> {
   const linhas = await rest<Record<string, unknown>[]>("catalogo?select=*&ativo=eq.true&order=ordem.asc");
-  return linhas.map(normalizar);
+  return linhas.map(normalizar).filter((p) => !ocultoNoSite(p));
 }
 
 export async function buscarProduto(slug: string): Promise<Produto | null> {
   const linhas = await rest<Record<string, unknown>[]>(
     `catalogo?select=*&ativo=eq.true&slug=eq.${encodeURIComponent(slug)}&limit=1`,
   );
-  return linhas[0] ? normalizar(linhas[0]) : null;
+  if (!linhas[0]) return null;
+  const p = normalizar(linhas[0]);
+  return ocultoNoSite(p) ? null : p;
 }
 
 export async function listarSecoes(): Promise<Secao[]> {
   const [produtos, categorias] = await Promise.all([
     listarProdutos(),
-    rest<Categoria[]>("catalogo_categorias?select=slug,nome,descricao,ordem&ativo=eq.true&order=ordem.asc"),
+    rest<Categoria[]>("catalogo_categorias?select=slug,nome,descricao,ordem&ativo=eq.true&order=ordem.asc").then((cs) =>
+      cs.filter((c) => !CATEGORIAS_OCULTAS.includes(c.slug)),
+    ),
   ]);
   const secoes: Secao[] = categorias
     .map((c) => ({ categoria: c, produtos: produtos.filter((p) => p.categoria === c.slug) }))

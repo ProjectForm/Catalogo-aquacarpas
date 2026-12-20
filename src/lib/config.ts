@@ -54,6 +54,21 @@ export function blackFridayAtiva(agora: number = Date.now()): boolean {
   return agora <= Date.parse(BLACK_FRIDAY.fim);
 }
 
+/**
+ * Tema de Natal 2026 (gorro no "A" de Aquacarpas, neve caindo e luzinhas sob o cabeçalho). Como a Black Friday, liga e
+ * desliga sozinho pela data: depois de `fim` o site volta ao visual normal, sem novo deploy (as páginas se refazem a cada 60 s).
+ */
+export const NATAL = {
+  inicio: "2026-12-01T00:00:00-03:00",
+  /** 06/01/2027 23:59:59 em Brasília (Dia de Reis). */
+  fim: "2027-01-06T23:59:59-03:00",
+  subtitulo: "Boas festas · Feliz Natal",
+} as const;
+
+export function natalAtivo(agora: number = Date.now()): boolean {
+  return agora >= Date.parse(NATAL.inicio) && agora <= Date.parse(NATAL.fim);
+}
+
 export const SITE = {
   nome: "Aquacarpas",
   tagline: "Joias vivas para o seu lago",

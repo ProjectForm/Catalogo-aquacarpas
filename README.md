@@ -124,6 +124,15 @@ Pedido do Juan (22/11/2026): captar o WhatsApp de quem viu o catálogo e ia embo
 - **Pendências:** o texto de privacidade e a mensagem de autorização ainda pedem revisão de quem entende de LGPD; quem recebe promoção precisa
   mesmo poder sair (responder "sair" e o contato ser marcado, ainda manual); as mensagens por WhatsApp são enviadas à mão pelo Juan.
 
+## Natal 2026 e itens escondidos (20/12/2026)
+- **Tema de Natal**: gorro de Papai Noel no "A" de Aquacarpas (cabeçalho e primeira tela, `MarcaNatal.tsx`), neve leve caindo
+  (`Neve.tsx`, só CSS, desliga para quem pede menos movimento), luzinhas sob o cabeçalho e subtítulo "Boas festas · Feliz Natal".
+  Liga e desliga sozinho pelas datas de `NATAL` em `src/lib/config.ts` (`natalAtivo()`, de 01/12 a 06/01/2027).
+- **Fora do site** (`ocultoNoSite`, `src/lib/catalogo.ts`): todos os kits de koi (categoria `kits-koi` ou com `ficha.kit`) e os
+  exemplares vendidos Showa Sanshoku Ultra Premium e Ki Shusui. Somem da página inicial, do sitemap e a página deles vira 404.
+  Para voltar a mostrar, tire de `CATEGORIAS_OCULTAS` / `NOMES_OCULTOS`. Falta espelhar no banco (desativar a categoria
+  `kits-koi` e marcar os dois peixes como `vendido`/`ativo = false`), para a `catalogo-api` também recusar pedido desses itens.
+
 ## Black Friday 2026 e cupons
 - **Cupom BLACK30**: 30% sobre o total do pedido (já com a promoção por item, quando houver), em qualquer carpa do site,
   até **30/11/2026 23:59:59 (Brasília)**. Fonte da verdade no **servidor**: tabela `cupons` (RLS ligada, sem política pública,

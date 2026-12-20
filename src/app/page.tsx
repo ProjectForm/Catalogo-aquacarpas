@@ -9,7 +9,8 @@ import { ProvaSocial } from "@/components/ProvaSocial";
 import { RevelarAoRolar } from "@/components/RevelarAoRolar";
 import { TrackView } from "@/components/TrackView";
 import { listarSecoes, precoSoNaPagina, type Produto } from "@/lib/catalogo";
-import { BLACK_FRIDAY, blackFridayAtiva, SITE } from "@/lib/config";
+import { BLACK_FRIDAY, blackFridayAtiva, NATAL, natalAtivo, SITE } from "@/lib/config";
+import { MarcaNatal } from "@/components/MarcaNatal";
 import { brl } from "@/lib/format";
 
 export const revalidate = 60;
@@ -31,20 +32,21 @@ export default async function Home() {
   const destaque = secoes.flatMap((s) => s.produtos).find((p) => p.destaque && p.status === "disponivel" && p.imagens[0]);
   // Campanha vigente (a página se refaz a cada 60 s; passado o prazo, volta sozinha ao visual normal).
   const bf = blackFridayAtiva();
+  const natal = natalAtivo();
 
   return (
     <>
       <TrackView />
       {bf ? <RevelarAoRolar /> : null}
-      <section className="hero hero-suave">
+      <section className={natal ? "hero hero-suave hero-natal" : "hero hero-suave"}>
         <div className="container hero-grid">
           <div className="hero-texto">
             <CarpaNadando />
             <h1>
-              <span className="t-marca">{SITE.nome}</span>
+              <span className="t-marca"><MarcaNatal nome={SITE.nome} natal={natal} /></span>
               <span className="t-cat">Catálogo</span>
             </h1>
-            <p className="subtitulo">{bf ? BLACK_FRIDAY.subtitulo : SITE.tagline}</p>
+            <p className="subtitulo">{bf ? BLACK_FRIDAY.subtitulo : natal ? NATAL.subtitulo : SITE.tagline}</p>
             <ProvaSocial />
             <Pilares />
             <div className="acoes">

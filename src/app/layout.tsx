@@ -7,10 +7,11 @@ import { CartProvider } from "@/components/CartProvider";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { Medicao } from "@/components/Medicao";
+import { Neve } from "@/components/Neve";
 import { Rastreio } from "@/components/Rastreio";
 import { Roleta } from "@/components/Roleta";
 import { WhatsAppFlutuante } from "@/components/WhatsAppFlutuante";
-import { SITE, SITE_URL } from "@/lib/config";
+import { natalAtivo, SITE, SITE_URL } from "@/lib/config";
 import "./globals.css";
 
 // Todas as páginas se refazem a cada 60 s: é assim que os avisos da Black Friday somem sozinhos depois do prazo,
@@ -39,7 +40,8 @@ export const viewport: Viewport = { themeColor: "#0e0e0e", colorScheme: "dark" }
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="pt-BR" className={`${serif.variable} ${sans.variable} ${roletaFonte.variable}`}>
-      <body>
+      <body className={natalAtivo() ? "natal" : undefined}>
+        {natalAtivo() ? <Neve /> : null}
         <CartProvider>
           <Header />
           <main>{children}</main>
