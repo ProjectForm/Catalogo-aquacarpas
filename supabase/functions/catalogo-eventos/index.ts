@@ -8,7 +8,10 @@
 // (sessionStorage), UTMs e, em `dados`, detalhes pequenos (ex.: {"pct":50}, {"seg":42,"scroll":65}, {"campo":"cep"}).
 // Nome, telefone, e-mail, CPF e endereço NUNCA entram aqui (o filtro só aceita uma lista fechada de chaves e valores curtos).
 //
-// POST { acao: "eventos", sessao, utm, referrer, itens: [{ tipo, path, item_codigo?, dados? }, ...] }   (até 25 por chamada)
+// `site`: "catalogo" (padrão, este catálogo) ou "loja" (aquacarpas.com). O tipo de aparelho (celular, tablet, computador)
+// é deduzido aqui do User-Agent e só ele é gravado, nunca o User-Agent.
+//
+// POST { acao: "eventos", site?, sessao, utm, referrer, itens: [{ tipo, path, item_codigo?, dados? }, ...] }   (até 25 por chamada)
 // POST { acao: "evento", sessao, utm, referrer, tipo, path, item_codigo?, dados? }                      (um só)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
@@ -79,7 +82,17 @@ function limparDados(v: unknown): Record<string, string | number | boolean> | nu
   return Object.keys(saida).length ? saida : null;
 }
 
+function tipoDispositivo(ua: string | null): string | null {
+  if (!ua) return null;
+  if (/bot|crawler|spider|preview|facebookexternalhit/i.test(ua)) return "robo";
+  if (/ipad|tablet|kindle|silk|(android(?!.*mobile))/i.test(ua)) return "tablet";
+  if (/mobi|iphone|ipod|android|windows phone/i.test(ua)) return "celular";
+  return "computador";
+}
+
 interface Base {
+  site: "catalogo" | "loja";
+  dispositivo: string | null;
   sessao: string | null;
   utm: Record<string, string>;
   referrer: string | null;
@@ -97,6 +110,8 @@ function linha(b: Record<string, unknown>, base: Base) {
     utm: base.utm,
     referrer: base.referrer,
     dados: limparDados(b.dados),
+    site: base.site,
+    dispositivo: base.dispositivo,
   };
 }
 
@@ -113,6 +128,8 @@ Deno.serve(async (req: Request) => {
   }
 
   const base: Base = {
+    site: body.site === "loja" ? "loja" : "catalogo",
+    dispositivo: tipoDispositivo(req.headers.get("user-agent")),
     sessao: limpar(body.sessao, 64) || null,
     utm: limparUtm(body.utm),
     referrer: limpar(body.referrer, 200) || null,
