@@ -11,7 +11,9 @@
 // `site`: "catalogo" (padrão, este catálogo) ou "loja" (aquacarpas.com). O tipo de aparelho (celular, tablet, computador)
 // é deduzido aqui do User-Agent e só ele é gravado, nunca o User-Agent.
 //
-// POST { acao: "eventos", site?, sessao, utm, referrer, itens: [{ tipo, path, item_codigo?, dados? }, ...] }   (até 25 por chamada)
+// `visitante`: id aleatório do aparelho (localStorage), o mesmo entre visitas. Só letras, números e hífen.
+//
+// POST { acao: "eventos", site?, sessao, visitante?, utm, referrer, itens: [{ tipo, path, item_codigo?, dados? }, ...] }   (até 25 por chamada)
 // POST { acao: "evento", sessao, utm, referrer, tipo, path, item_codigo?, dados? }                      (um só)
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.57.2";
 
@@ -94,6 +96,7 @@ interface Base {
   site: "catalogo" | "loja";
   dispositivo: string | null;
   sessao: string | null;
+  visitante: string | null;
   utm: Record<string, string>;
   referrer: string | null;
 }
@@ -105,6 +108,7 @@ function linha(b: Record<string, unknown>, base: Base) {
   return {
     tipo,
     sessao: base.sessao,
+    visitante: base.visitante,
     path: limpar(b.path, 200) || null,
     item_codigo: /^[A-Z0-9-]{2,30}$/i.test(codigo) ? codigo.toUpperCase() : null,
     utm: base.utm,
@@ -131,6 +135,7 @@ Deno.serve(async (req: Request) => {
     site: body.site === "loja" ? "loja" : "catalogo",
     dispositivo: tipoDispositivo(req.headers.get("user-agent")),
     sessao: limpar(body.sessao, 64) || null,
+    visitante: /^[A-Za-z0-9.-]{8,64}$/.test(limpar(body.visitante, 64)) ? limpar(body.visitante, 64) : null,
     utm: limparUtm(body.utm),
     referrer: limpar(body.referrer, 200) || null,
   };

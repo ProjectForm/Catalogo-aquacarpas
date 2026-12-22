@@ -1,6 +1,7 @@
 "use client";
 
-// Rastreio próprio, leve e SEM dado pessoal nem cookie: id aleatório de sessão (some ao fechar a aba) + UTMs.
+// Rastreio próprio, leve e SEM dado pessoal nem cookie: id aleatório de sessão (some ao fechar a aba), id aleatório de
+// visitante (localStorage, o mesmo em todas as visitas do aparelho: conta pessoas e mostra quem voltou) + UTMs.
 // Alimenta a tabela `eventos_site` pela função `catalogo-eventos` (funil: visita -> produto visto -> adicionou ao pedido ->
 // cadastro -> WhatsApp, e também rolagem, cliques, tempo na página e em qual campo do formulário a pessoa parou) e diz de qual
 // anúncio/post o cliente veio (contatos.origem / vendas.utm). Os mesmos eventos alimentam o Pixel da Meta e o Clarity
@@ -13,6 +14,7 @@ export type { Extra } from "./pixels";
 
 const CHAVE_SESSAO = "aq_sid";
 const CHAVE_UTM = "aq_utm";
+const CHAVE_VISITANTE = "aq_vid";
 
 export type TipoEvento =
   | "pagina"
@@ -56,6 +58,20 @@ export function sessaoId(): string {
     gravarSessao(CHAVE_SESSAO, s);
   }
   return s;
+}
+
+/** Id aleatório deste aparelho, o mesmo em todas as visitas (sem nome, sem cookie). */
+export function visitanteId(): string | null {
+  try {
+    let v = localStorage.getItem(CHAVE_VISITANTE);
+    if (!v) {
+      v = typeof crypto !== "undefined" && "randomUUID" in crypto ? crypto.randomUUID() : String(Date.now()) + Math.random();
+      localStorage.setItem(CHAVE_VISITANTE, v);
+    }
+    return v;
+  } catch {
+    return null;
+  }
 }
 
 /** Guarda os parâmetros utm_* / ref da URL de entrada (o último vence). */
@@ -115,7 +131,7 @@ function enviar() {
     fetch(EVENTOS_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json", apikey: SUPABASE_ANON_KEY },
-      body: JSON.stringify({ acao: "eventos", sessao: sessaoId(), utm: utmAtual(), referrer: referrerHost(), itens }),
+      body: JSON.stringify({ acao: "eventos", sessao: sessaoId(), visitante: visitanteId(), utm: utmAtual(), referrer: referrerHost(), itens }),
       keepalive: true,
     }).catch(() => {
       /* rastreio nunca pode atrapalhar a compra */
